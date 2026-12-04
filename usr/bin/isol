@@ -17,6 +17,14 @@ fi
 
 args=()
 
+# Add a bind mount only if the source path exists
+bind_if_exists() {
+	local mode="$1" p="$2"
+	if [[ -e "$p" ]]; then
+		args+=("$mode" "$p" "$p")
+	fi
+}
+
 args+=(
   --die-with-parent
 	--dev-bind /dev /dev \
@@ -49,7 +57,7 @@ for p in \
 	"$HOME/.oh-my-zsh/" \
 	"$HOME/dev" \
 	; do
-	args+=(--ro-bind "$p" "$p")
+	bind_if_exists --ro-bind "$p"
 done
 
 for p in \
@@ -65,16 +73,20 @@ for p in \
 	"$HOME/.zsh_history" \
 	"$(pwd)"\
 	; do
-	args+=(--bind "$p" "$p")
+	bind_if_exists --bind "$p"
 done
 
-args+=(--ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY")
+if [[ -n "${XDG_RUNTIME_DIR:-}" && -n "${WAYLAND_DISPLAY:-}" ]]; then
+	bind_if_exists --ro-bind "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+fi
 
-args+=(
-	--bind /dev/dri/ /dev/dri/ \
-	--bind /dev/shm /dev/shm \
-	--bind /tmp/.X11-unix/ /tmp/.X11-unix/ \
-)
+for p in \
+	/dev/dri/ \
+	/dev/shm \
+	/tmp/.X11-unix/ \
+	; do
+	bind_if_exists --bind "$p"
+done
 
 # Source extra config (e.g. set by auto-isolate) to allow
 # project-specific additions to args
