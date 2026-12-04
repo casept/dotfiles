@@ -45,6 +45,7 @@ for p in \
 	"$HOME/.local/share/direnv/allow/" \
 	"$HOME/.zshrc" \
 	"$HOME/.rc" \
+	"$HOME/.rustup/" \
 	"$HOME/.oh-my-zsh/" \
 	"$HOME/dev" \
 	; do
