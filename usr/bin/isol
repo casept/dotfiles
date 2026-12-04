@@ -15,6 +15,13 @@ if [ ! -f "$tiocsti_path" ] || [ "$(cat "$tiocsti_path")" != "0" ]; then
 	>&2 echo "warning: TIOCSTI not disabled"
 fi
 
+cwd="$(pwd -P)"
+home="$(realpath -m "$HOME")"
+if [[ "$cwd" == "$home" || "$cwd" == "/" || "$home" == "${cwd%/}"/* ]]; then
+	>&2 echo "error: refusing to isolate in $cwd (would expose \$HOME read-write); cd into a project directory"
+	exit 1
+fi
+
 args=()
 
 # Add a bind mount only if the source path exists
